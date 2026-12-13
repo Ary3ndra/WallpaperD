@@ -68,6 +68,7 @@ android {
         freeCompilerArgs += "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi"
     }
     buildFeatures { compose = true }
+    testOptions { unitTests.isIncludeAndroidResources = true }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
 }
 
@@ -119,4 +120,11 @@ dependencies {
 
     // Image loading for previews
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // Unit tests (run on the JVM, no device needed)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("androidx.work:work-testing:2.10.0")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 }

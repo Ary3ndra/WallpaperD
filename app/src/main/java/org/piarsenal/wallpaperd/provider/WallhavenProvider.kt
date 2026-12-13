@@ -18,7 +18,8 @@ import java.io.FileInputStream
  */
 class WallhavenProvider(
     private val env: ProviderEnv,
-    private val cfg: SourceConfig
+    private val cfg: SourceConfig,
+    private val searchUrl: String = "https://wallhaven.cc/api/v1/search"   // replaced in tests
 ) : WallpaperProvider {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -92,7 +93,7 @@ class WallhavenProvider(
 
     /** One page of search results; empty past the last page, null if the request failed. */
     private fun fetchPage(sorting: String, page: Int): List<UsedImage>? {
-        val url = "https://wallhaven.cc/api/v1/search".toHttpUrl().newBuilder().apply {
+        val url = searchUrl.toHttpUrl().newBuilder().apply {
             if (cfg.whQuery.isNotBlank()) addQueryParameter("q", cfg.whQuery.trim())
             addQueryParameter("categories", bits(cfg.whCategories, "100"))
             addQueryParameter("purity", bits(cfg.whPurity, "100"))
