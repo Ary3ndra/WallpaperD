@@ -102,7 +102,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     // Background scheduling — battery friendly, Doze-aware
-    implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
 
     // Settings + cache index
     implementation("androidx.datastore:datastore-preferences:1.1.1")
