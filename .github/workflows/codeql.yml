@@ -33,6 +33,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
@@ -40,7 +43,8 @@ jobs:
           build-mode: manual
 
       - name: Build debug APK (so CodeQL can analyze compiled Kotlin)
-        run: ./gradlew assembleDebug --build-cache --no-daemon
+        # No build cache: CodeQL only sees code that is really compiled during this step.
+        run: ./gradlew assembleDebug --no-build-cache --no-daemon
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6

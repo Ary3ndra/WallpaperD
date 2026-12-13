@@ -1,4 +1,5 @@
 # Workflow actions are pinned to commit IDs; this proposes updates to those pins.
+# Updates are grouped: one pull request per library means a burst of builds and rate limiting.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -7,9 +8,19 @@ updates:
       interval: monthly
     cooldown:
       default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: monthly
     cooldown:
       default-days: 7
+    groups:
+      # The Kotlin plugins and KSP only work in matching versions.
+      kotlin:
+        patterns: ['org.jetbrains.kotlin.*', 'com.google.devtools.ksp*']
+      libraries:
+        patterns: ['*']
+        exclude-patterns: ['org.jetbrains.kotlin.*', 'com.google.devtools.ksp*']
