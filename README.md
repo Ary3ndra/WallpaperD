@@ -128,9 +128,9 @@ export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
 yes | sdkmanager --licenses
 sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-# Gradle 8.11.1 (the version this project is pinned to — apt's is too old)
+# Gradle 8.14.9 (the version this project is pinned to — apt's is too old)
 curl -s "https://get.sdkman.io" | bash && source "$HOME/.sdkman/bin/sdkman-init.sh"
-sdk install gradle 8.11.1
+sdk install gradle 8.14.9
 echo "sdk.dir=$ANDROID_HOME" > local.properties
 gradle wrapper
 ./gradlew assembleDebug
