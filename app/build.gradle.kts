@@ -17,6 +17,21 @@ val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) load(FileInputStream(keystorePropsFile))
 }
 
+// Robolectric normally downloads its Android runtime itself, with no retries, which fails when
+// Maven Central rate-limits CI. Let Gradle fetch it instead: it retries and caches.
+// Versions belong to the Robolectric release in use: Android 14 is what the tests' @Config(sdk = [34])
+// runs on, Android 15 matches compileSdk. Separate configurations, or only the newest is kept.
+val robolectricRuntimes = listOf("14-robolectric-10818077-i7", "15-robolectric-12650502-i7").map {
+    configurations.detachedConfiguration(
+        dependencies.create("org.robolectric:android-all-instrumented:$it")
+    ).apply { isTransitive = false }
+}
+val robolectricDir = layout.buildDirectory.dir("robolectric")
+val copyRobolectricRuntime by tasks.registering(Sync::class) {
+    from(robolectricRuntimes)
+    into(robolectricDir)
+}
+
 android {
     namespace = "org.piarsenal.wallpaperd"
     compileSdk = 35
@@ -68,7 +83,14 @@ android {
         freeCompilerArgs += "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi"
     }
     buildFeatures { compose = true }
-    testOptions { unitTests.isIncludeAndroidResources = true }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.dependsOn(copyRobolectricRuntime)
+            it.systemProperty("robolectric.offline", "true")
+            it.systemProperty("robolectric.dependency.dir", robolectricDir.get().asFile.path)
+        }
+    }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
 }
 
@@ -123,7 +145,7 @@ dependencies {
 
     // Unit tests (run on the JVM, no device needed)
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.14.1")   // update robolectricRuntimes with it
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("androidx.work:work-testing:2.10.0")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
