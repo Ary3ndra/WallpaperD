@@ -16,6 +16,9 @@ interface UsedImageDao {
     @Query("SELECT COUNT(*) FROM used_image WHERE sourceId = :sourceId AND consumed = 0")
     suspend fun unconsumedCount(sourceId: String): Int
 
+    @Query("SELECT COUNT(*) FROM used_image WHERE sourceId = :sourceId")
+    suspend fun totalCount(sourceId: String): Int
+
     @Query("UPDATE used_image SET consumed = 1, filePath = '' WHERE key = :key")
     suspend fun markConsumed(key: String)
 

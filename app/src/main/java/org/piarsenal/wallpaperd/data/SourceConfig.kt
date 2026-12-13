@@ -28,6 +28,16 @@ data class SourceConfig(
     val ghRecursive: Boolean = true,      // descend into child folders under ghPath
     val ghToken: String = "",             // optional PAT for private repos / higher rate limit
 
+    // GITLAB  (gitlab.com or self-hosted; repository tree API)
+    val glUrl: String = "",               // e.g. https://gitlab.com/group/project  or .../-/tree/branch/path
+    val glBranch: String = "",            // blank = from URL, else the project's default branch
+    val glPath: String = "",              // optional subfolder; blank = repo root / path from URL
+    val glRecursive: Boolean = true,
+    val glToken: String = "",             // optional PAT (read_repository) for private projects
+
+    // LINK_FILE  (text file of image URLs, one per line; # comments allowed)
+    val linkFileUrl: String = "",
+
     // WALLHAVEN  (see https://wallhaven.cc/help/api)
     val whApiKey: String = "",            // required only for NSFW / higher rate limits
     val whQuery: String = "",             // search terms / tags

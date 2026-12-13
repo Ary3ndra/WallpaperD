@@ -24,6 +24,12 @@ internal fun downloadTo(
                 Logger.e(env.context, tag, "download HTTP ${resp.code} for ${url.takeLast(80)}")
                 return false
             }
+            // A 200 that isn't an image is usually a login wall, captcha or error page.
+            val type = resp.header("Content-Type").orEmpty().lowercase()
+            if (type.startsWith("text/") || type.contains("json") || type.contains("xml")) {
+                Logger.e(env.context, tag, "not an image ($type) — login required or page moved: ${url.takeLast(80)}")
+                return false
+            }
             val body = resp.body ?: run {
                 Logger.e(env.context, tag, "download: empty body for ${url.takeLast(80)}")
                 return false
