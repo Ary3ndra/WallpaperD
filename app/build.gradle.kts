@@ -78,10 +78,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-        freeCompilerArgs += "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi"
-    }
     buildFeatures { compose = true }
     testOptions {
         unitTests.isIncludeAndroidResources = true
@@ -92,6 +88,13 @@ android {
         }
     }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        optIn.add("androidx.compose.foundation.layout.ExperimentalLayoutApi")
+    }
 }
 
 // Names the built file "WallpaperD-<variant>.apk" (e.g. WallpaperD-debug.apk) instead of
@@ -129,9 +132,9 @@ dependencies {
 
     // Settings + cache index
     implementation("androidx.datastore:datastore-preferences:1.1.1")
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
-    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("androidx.room:room-runtime:2.8.5")
+    implementation("androidx.room:room-ktx:2.8.5")
+    ksp("androidx.room:room-compiler:2.8.5")
 
     // Networking + JSON
     implementation("com.squareup.okhttp3:okhttp:4.12.0")

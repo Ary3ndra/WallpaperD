@@ -17,6 +17,10 @@ updates:
       interval: monthly
     cooldown:
       default-days: 7
+    ignore:
+      # CodeQL can't scan Kotlin 2.5 yet. Remove this once it can.
+      - dependency-name: 'org.jetbrains.kotlin.*'
+        versions: ['>=2.5']
     groups:
       # The Kotlin plugins and KSP only work in matching versions.
       kotlin:
