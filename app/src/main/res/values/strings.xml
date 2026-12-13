@@ -54,11 +54,11 @@
     <string name="help_what_t">What this app does</string>
     <string name="help_what_b">It changes your phone wallpaper automatically, on a timer, from sources you choose. You can also tap Change now any time.</string>
     <string name="help_sources_t">Sources</string>
-    <string name="help_sources_b">A source is where pictures come from. Local folder uses photos already on your phone (works offline). Wallhaven, Unsplash and NASA pull from the internet. URL list and JSON API let you point at your own links. GitHub repo streams one image at a time from a public repo. Add as many as you like with the + button; the app picks one at random each time.</string>
+    <string name="help_sources_b">A source is where pictures come from. Local folder uses photos already on your phone (works offline). Wallhaven, Unsplash and NASA pull from the internet. URL list and JSON API let you point at your own links. GitHub repo and GitLab repo stream one image at a time from a repository. Link file reads a text file of image links and skips any that are dead or need a login. Add as many as you like with the + button; the app picks one at random each time.</string>
     <string name="help_change_t">How changing works</string>
     <string name="help_change_b">Pick how often in Settings. The minimum is 15 minutes — Android batches background work to save battery, so the time can vary a little. The app is asleep between changes and does not drain your battery.</string>
     <string name="help_now_t">The “Change now” button</string>
-    <string name="help_now_b">Tapping it changes the wallpaper straight away and shows a spinner while it works. Note: a manual change runs inside the app. If you tap Change now and then immediately force-close (swipe away) the app while it is still downloading, the change will not finish. Just open the app and tap again. Scheduled background changes are not affected by this.</string>
+    <string name="help_now_b">Tapping it changes the wallpaper straight away and shows a spinner while it works. Note: a manual change runs inside the app. If you tap Change now and then immediately force-close (swipe away) the app while it is still downloading, the change will not finish. Just open the app and tap again. Scheduled changes and the Quick Settings tile are not affected by this.</string>
     <string name="help_data_t">Saving data and battery</string>
     <string name="help_data_b">Turn on “Only on Wi-Fi” to avoid mobile data, and “Only while charging” if you prefer. For Unsplash and NASA you can pick a lower image quality to use less data. “Prefetch next wallpaper” downloads the next one ahead of time so the change feels instant.</string>
     <string name="help_history_t">History and favourites</string>
@@ -69,4 +69,27 @@
     <string name="help_privacy_b">Everything stays on your phone. The app has no accounts, no ads, and no tracking. It only contacts the source you set up (for example Wallhaven) to fetch images. Any API keys you enter are stored on your device only and are kept out of cloud backups. The Local folder source needs no internet at all.</string>
     <string name="help_perms_t">Permissions</string>
     <string name="help_perms_b">Internet: to download from online sources. Set wallpaper: to change it. Notifications: to show the small “changing / changed” note. That is all.</string>
+    <!-- Fit / realign (#5, #6, #11) -->
+    <string name="home_realign">Realign / resize to screen</string>
+    <string name="realign_title">Realign current wallpaper</string>
+    <string name="realign_body">Fill: scales the picture to cover your whole screen and trims the edges. Fit: shows the whole picture, with bars where it doesn\'t match your screen shape. Nothing is downloaded again.</string>
+    <string name="realign_fill">Fill</string>
+    <string name="realign_fit">Fit</string>
+    <string name="settings_fit_title">Fit and filtering</string>
+    <string name="settings_auto_fit">Auto-fit every wallpaper to screen</string>
+    <string name="settings_reject">Reject wallpapers that don\'t fit</string>
+    <string name="settings_orientation">Accept only</string>
+    <string name="orientation_any">Any shape</string>
+    <string name="orientation_landscape">Landscape</string>
+    <string name="orientation_portrait">Portrait</string>
+    <string name="settings_fit_note">Rejected pictures (wrong shape, or too small for your screen) are skipped and the next one is tried. Reasons appear in the Diagnostics log.</string>
+
+    <!-- Quick Settings tile (#18) -->
+    <string name="tile_label">Next wallpaper</string>
+    <string name="tile_subtitle">WallpaperD</string>
+    <string name="help_tile_t">Change from the notification shade</string>
+    <string name="help_tile_b">Pull down the notification shade, tap the pencil (edit) icon, and drag the \"Next wallpaper\" tile into your tiles. Tapping it changes the wallpaper in the background, even if the app is closed.</string>
+    <string name="help_realign_t">Realign or resize</string>
+    <string name="help_realign_b">If a wallpaper looks stretched or off-centre, tap \"Realign / resize to screen\" on Home. Fill covers the screen, Fit shows the whole picture. Turn on \"Auto-fit\" in Settings to do this for every new wallpaper.</string>
+
 </resources>

@@ -22,6 +22,9 @@ class ChangeWallpaperWorker(
             runCatching { Prefetcher.prefetchNext(applicationContext) }
             return Result.success()
         }
-        return Result.retry()
+        // A tap is a one-off: report the failure once and let the user tap again.
+        return if (inputData.getBoolean(KEY_ONE_SHOT, false)) Result.failure() else Result.retry()
     }
+
+    companion object { const val KEY_ONE_SHOT = "one_shot" }
 }

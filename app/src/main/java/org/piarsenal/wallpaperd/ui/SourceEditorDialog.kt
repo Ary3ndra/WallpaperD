@@ -138,6 +138,22 @@ fun SourceEditorDialog(
                         switchRow("Include subfolders", cfg.ghRecursive) { cfg = cfg.copy(ghRecursive = it) }
                     }
 
+                    SourceType.GITLAB -> {
+                        field("Project URL (e.g. https://gitlab.com/group/project)", cfg.glUrl) { cfg = cfg.copy(glUrl = it) }
+                        field("Branch (blank = from URL or default branch)", cfg.glBranch) { cfg = cfg.copy(glBranch = it) }
+                        field("Subfolder path (blank = repo root)", cfg.glPath) { cfg = cfg.copy(glPath = it) }
+                        field("Token (optional: private project)", cfg.glToken) { cfg = cfg.copy(glToken = it) }
+                        switchRow("Include subfolders", cfg.glRecursive) { cfg = cfg.copy(glRecursive = it) }
+                    }
+
+                    SourceType.LINK_FILE -> {
+                        field("Link file URL (a .txt of image links)", cfg.linkFileUrl) { cfg = cfg.copy(linkFileUrl = it) }
+                        Text(
+                            "One image URL per line. GitHub 'blob' links work. Dead links and pages that need a login are skipped.",
+                            style = androidx.compose.material3.MaterialTheme.typography.bodySmall
+                        )
+                    }
+
                     SourceType.URL_LIST -> {
                         field("Image URLs (one per line)", cfg.urls.joinToString("\n")) {
                             cfg = cfg.copy(urls = it.split("\n").map(String::trim).filter(String::isNotBlank))

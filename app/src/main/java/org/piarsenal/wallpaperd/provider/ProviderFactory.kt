@@ -10,6 +10,8 @@ object ProviderFactory {
         SourceType.UNSPLASH -> UnsplashProvider(env, cfg)
         SourceType.NASA_APOD -> NasaApodProvider(env, cfg)
         SourceType.GITHUB -> GithubProvider(env, cfg)
+        SourceType.GITLAB -> GitlabProvider(env, cfg)
+        SourceType.LINK_FILE -> LinkFileProvider(env, cfg)
         SourceType.URL_LIST -> UrlListProvider(env, cfg)
         SourceType.JSON_API -> JsonApiProvider(env, cfg)
     }

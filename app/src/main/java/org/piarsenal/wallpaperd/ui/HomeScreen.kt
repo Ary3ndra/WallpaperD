@@ -9,29 +9,38 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.piarsenal.wallpaperd.R
+import org.piarsenal.wallpaperd.data.FitMode
 
 @Composable
 fun HomeScreen(vm: WallpaperViewModel) {
     val s by vm.settings.collectAsState()
     val changing by vm.isChanging.collectAsState()
     val enabledSources = s.sources.count { it.enabled }
+    var showRealign by remember { mutableStateOf(false) }
 
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -91,5 +100,33 @@ fun HomeScreen(vm: WallpaperViewModel) {
                 Text("  " + stringResource(R.string.home_change_now))
             }
         }
+
+        // #5/#11: realign / resize the current wallpaper to this screen's exact resolution.
+        OutlinedButton(
+            onClick = { showRealign = true },
+            enabled = !changing,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Filled.AspectRatio, contentDescription = null)
+            Text("  " + stringResource(R.string.home_realign))
+        }
+    }
+
+    if (showRealign) {
+        AlertDialog(
+            onDismissRequest = { showRealign = false },
+            title = { Text(stringResource(R.string.realign_title)) },
+            text = { Text(stringResource(R.string.realign_body)) },
+            confirmButton = {
+                TextButton(onClick = { showRealign = false; vm.realign(FitMode.FILL) }) {
+                    Text(stringResource(R.string.realign_fill))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRealign = false; vm.realign(FitMode.FIT) }) {
+                    Text(stringResource(R.string.realign_fit))
+                }
+            }
+        )
     }
 }

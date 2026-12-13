@@ -113,6 +113,8 @@ private fun presetName(type: SourceType): String = when (type) {
     SourceType.UNSPLASH -> "Unsplash"
     SourceType.NASA_APOD -> "NASA APOD"
     SourceType.GITHUB -> "GitHub repo"
+    SourceType.GITLAB -> "GitLab repo"
+    SourceType.LINK_FILE -> "Link file (.txt)"
     SourceType.URL_LIST -> "URL list"
     SourceType.JSON_API -> "JSON API"
 }

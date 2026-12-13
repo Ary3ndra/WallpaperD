@@ -29,6 +29,8 @@ fun HelpScreen() {
         section(R.string.help_sources_t, R.string.help_sources_b)
         section(R.string.help_change_t, R.string.help_change_b)
         section(R.string.help_now_t, R.string.help_now_b)
+        section(R.string.help_tile_t, R.string.help_tile_b)
+        section(R.string.help_realign_t, R.string.help_realign_b)
         section(R.string.help_data_t, R.string.help_data_b)
         section(R.string.help_history_t, R.string.help_history_b)
         section(R.string.help_cache_t, R.string.help_cache_b)

@@ -51,6 +51,22 @@ object Prefetcher {
         )
     }
 
+    /**
+     * Drop images queued or prefetched for a source whose settings changed. Takes the prefetch lock
+     * so a download already running with the old settings is discarded too.
+     */
+    suspend fun forgetSource(context: Context, sourceId: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            AppDatabase.get(context).usedImageDao().clearSource(sourceId)
+            val repo = SettingsRepository(context)
+            val p = repo.current().prefetched
+            if (p != null && p.sourceId == sourceId) {
+                repo.update { if (it.prefetched == p) it.copy(prefetched = null) else it }
+                File(p.filePath).delete()
+            }
+        }
+    }
+
     /** Download the next wallpaper into the slot if empty and enabled. Safe to call concurrently. */
     suspend fun prefetchNext(context: Context) = withContext(Dispatchers.IO) {
         mutex.withLock {

@@ -12,9 +12,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.piarsenal.wallpaperd.data.AppSettings
 import org.piarsenal.wallpaperd.data.CacheManager
+import org.piarsenal.wallpaperd.data.FitMode
 import org.piarsenal.wallpaperd.data.HistoryManager
 import org.piarsenal.wallpaperd.data.SettingsRepository
 import org.piarsenal.wallpaperd.data.SourceConfig
+import org.piarsenal.wallpaperd.data.WallOrientation
 import org.piarsenal.wallpaperd.data.db.AppDatabase
 import org.piarsenal.wallpaperd.data.db.AppliedWallpaper
 import org.piarsenal.wallpaperd.log.Logger
@@ -64,15 +66,28 @@ class WallpaperViewModel(app: Application) : AndroidViewModel(app) {
     fun setAvoidRepeats(on: Boolean) = edit { it.copy(avoidRepeats = on) }
     fun setPrefetch(on: Boolean) = edit { it.copy(prefetchEnabled = on) }
     fun setCacheLimitMb(mb: Long) = edit { it.copy(cacheLimitMb = mb.coerceAtLeast(0)) }
+    fun setAutoFit(on: Boolean) = edit { it.copy(autoFit = on) }
+    fun setRejectIncompatible(on: Boolean) = edit { it.copy(rejectIncompatible = on) }
+    fun setOrientation(o: WallOrientation) = edit { it.copy(orientation = o) }
 
-    fun upsertSource(source: SourceConfig) = edit { s ->
-        val list = s.sources.toMutableList()
-        val idx = list.indexOfFirst { it.id == source.id }
-        if (idx >= 0) list[idx] = source else list.add(source)
-        s.copy(sources = list)
+    fun upsertSource(source: SourceConfig) = viewModelScope.launch {
+        val old = repo.current().sources.find { it.id == source.id }
+        edit { s ->
+            val list = s.sources.toMutableList()
+            val idx = list.indexOfFirst { it.id == source.id }
+            if (idx >= 0) list[idx] = source else list.add(source)
+            s.copy(sources = list)
+        }.join()
+        // Renaming or toggling a source doesn't change which images it returns; anything else does.
+        if (old != null && old.copy(name = source.name, enabled = source.enabled) != source) {
+            WallpaperController.forgetSource(getApplication(), source.id)
+        }
     }
 
-    fun removeSource(id: String) = edit { s -> s.copy(sources = s.sources.filterNot { it.id == id }) }
+    fun removeSource(id: String) = viewModelScope.launch {
+        edit { s -> s.copy(sources = s.sources.filterNot { it.id == id }) }.join()
+        WallpaperController.forgetSource(getApplication(), id)
+    }
 
     // Manual change + re-apply run in the controller's app scope (see WallpaperController).
     fun changeNow() {
@@ -81,6 +96,8 @@ class WallpaperViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun reapply(item: AppliedWallpaper) = WallpaperController.reapply(getApplication(), item)
+
+    fun realign(mode: FitMode) = WallpaperController.realignCurrent(getApplication(), mode)
 
     // ---- History ----
 
