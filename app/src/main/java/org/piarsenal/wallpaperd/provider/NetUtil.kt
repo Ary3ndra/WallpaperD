@@ -1,8 +1,10 @@
 package org.piarsenal.wallpaperd.provider
 
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import org.piarsenal.wallpaperd.log.Logger
 import org.piarsenal.wallpaperd.net.Http
+import org.piarsenal.wallpaperd.net.privateHeaders
 import java.io.File
 
 /**
@@ -14,11 +16,11 @@ internal fun downloadTo(
     dest: File,
     env: ProviderEnv,
     tag: String,
-    headers: Map<String, String> = emptyMap()
+    headers: Map<String, String> = emptyMap(),
+    headersFor: String = url   // [headers] are only sent to this URL's host
 ): Boolean {
     return try {
-        val builder = Request.Builder().url(url)
-        headers.forEach { (k, v) -> builder.addHeader(k, v) }
+        val builder = Request.Builder().url(url).privateHeaders(headersFor.toHttpUrl(), headers)
         Http.client.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) {
                 Logger.e(env.context, tag, "download HTTP ${resp.code} for ${url.takeLast(80)}")

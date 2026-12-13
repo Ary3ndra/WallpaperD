@@ -70,14 +70,24 @@ class WallpaperViewModel(app: Application) : AndroidViewModel(app) {
     fun setRejectIncompatible(on: Boolean) = edit { it.copy(rejectIncompatible = on) }
     fun setOrientation(o: WallOrientation) = edit { it.copy(orientation = o) }
 
-    fun upsertSource(source: SourceConfig) = edit { s ->
-        val list = s.sources.toMutableList()
-        val idx = list.indexOfFirst { it.id == source.id }
-        if (idx >= 0) list[idx] = source else list.add(source)
-        s.copy(sources = list)
+    fun upsertSource(source: SourceConfig) = viewModelScope.launch {
+        val old = repo.current().sources.find { it.id == source.id }
+        edit { s ->
+            val list = s.sources.toMutableList()
+            val idx = list.indexOfFirst { it.id == source.id }
+            if (idx >= 0) list[idx] = source else list.add(source)
+            s.copy(sources = list)
+        }.join()
+        // Renaming or toggling a source doesn't change which images it returns; anything else does.
+        if (old != null && old.copy(name = source.name, enabled = source.enabled) != source) {
+            WallpaperController.forgetSource(getApplication(), source.id)
+        }
     }
 
-    fun removeSource(id: String) = edit { s -> s.copy(sources = s.sources.filterNot { it.id == id }) }
+    fun removeSource(id: String) = viewModelScope.launch {
+        edit { s -> s.copy(sources = s.sources.filterNot { it.id == id }) }.join()
+        WallpaperController.forgetSource(getApplication(), id)
+    }
 
     // Manual change + re-apply run in the controller's app scope (see WallpaperController).
     fun changeNow() {

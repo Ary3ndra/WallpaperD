@@ -9,6 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import org.piarsenal.wallpaperd.data.AppSettings
 import org.piarsenal.wallpaperd.data.SourceType
 import java.time.Duration
@@ -62,7 +63,9 @@ object Scheduler {
 
     /** "Change now" — fires once, outside the periodic schedule. Runs promptly, no wakelock. */
     fun runOnce(context: Context) {
-        val request = OneTimeWorkRequestBuilder<ChangeWallpaperWorker>().build()
+        val request = OneTimeWorkRequestBuilder<ChangeWallpaperWorker>()
+            .setInputData(workDataOf(ChangeWallpaperWorker.KEY_ONE_SHOT to true))
+            .build()
         WorkManager.getInstance(context)
             .enqueueUniqueWork(ONE_SHOT, ExistingWorkPolicy.REPLACE, request)
     }

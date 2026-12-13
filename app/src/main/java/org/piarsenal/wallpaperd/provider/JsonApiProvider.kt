@@ -1,8 +1,10 @@
 package org.piarsenal.wallpaperd.provider
 
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import org.piarsenal.wallpaperd.data.SourceConfig
 import org.piarsenal.wallpaperd.net.Http
+import org.piarsenal.wallpaperd.net.privateHeaders
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -27,7 +29,7 @@ class JsonApiProvider(
         if (cfg.jsonEndpoint.isBlank() || cfg.jsonImagePath.isBlank()) return null
 
         val builder = Request.Builder().url(cfg.jsonEndpoint)
-        cfg.jsonHeaders.forEach { (k, v) -> builder.addHeader(k, v) }
+            .privateHeaders(cfg.jsonEndpoint.toHttpUrl(), cfg.jsonHeaders)
         val body = Http.client.newCall(builder.build()).execute().use {
             if (!it.isSuccessful) return null; it.body?.string() ?: return null
         }
@@ -37,7 +39,7 @@ class JsonApiProvider(
 
         val dir = File(cacheRoot(env), cfg.id).apply { mkdirs() }
         val dest = File(dir, "json_${System.currentTimeMillis()}.img")
-        if (!downloadTo(imageUrl, dest, env, "JsonApi", cfg.jsonHeaders)) return null
+        if (!downloadTo(imageUrl, dest, env, "JsonApi", cfg.jsonHeaders, headersFor = cfg.jsonEndpoint)) return null
 
         return ProvidedImage(
             key = imageUrl,

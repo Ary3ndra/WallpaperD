@@ -24,7 +24,7 @@ class WallhavenProvider(
     private val json = Json { ignoreUnknownKeys = true }
 
     override suspend fun next(): ProvidedImage? {
-        if (env.dao.unconsumedCount(cfg.id) == 0) fetchPage()
+        if (env.dao.unconsumedCount(cfg.id) == 0) refillQueue()
 
         // A few dead links shouldn't fail the whole change: try up to 3 rows.
         repeat(MAX_TRIES) {
@@ -55,16 +55,50 @@ class WallhavenProvider(
         return null
     }
 
-    private suspend fun fetchPage() {
+    /**
+     * Queue the next batch of unseen results. Used images stay in the table so they aren't served
+     * twice; once the search has nothing new left, forget them and start over from page 1.
+     */
+    private suspend fun refillQueue() {
+        val sorting = cfg.whSorting.trim().ifBlank { "random" }
+        val seen = env.dao.totalCount(cfg.id)
+        // Random ignores paging. Other sorts walk forward; new uploads can shift results so that a
+        // page holds only known images, hence a few extra pages before giving up.
+        val first = if (sorting == "random") 1 else seen / PAGE_SIZE + 1
+        val last = if (sorting == "random") 1 else first + EXTRA_PAGES
+        for (page in first..last) {
+            val rows = fetchPage(sorting, page) ?: return   // request failed: keep what we know
+            if (rows.isEmpty()) break                       // past the last page
+            if (queue(rows) > 0) return
+        }
+        if (seen == 0) {
+            Logger.w(env.context, "Wallhaven", "search returned 0 results for this query/filter")
+            return
+        }
+
+        Logger.i(env.context, "Wallhaven", "every result already used; starting over")
+        val rows = fetchPage(sorting, 1) ?: return
+        env.dao.clearSource(cfg.id)
+        // Don't open the new round with the wallpaper that's already showing.
+        queue(rows.filterNot { it.key == env.lastAppliedKey }.ifEmpty { rows })
+    }
+
+    /** @return how many of [rows] were new. */
+    private suspend fun queue(rows: List<UsedImage>): Int {
+        val added = env.dao.insertAll(rows).count { it != -1L }
+        Logger.i(env.context, "Wallhaven", "queued $added new images (downloaded one per change)")
+        return added
+    }
+
+    /** One page of search results; empty past the last page, null if the request failed. */
+    private fun fetchPage(sorting: String, page: Int): List<UsedImage>? {
         val url = "https://wallhaven.cc/api/v1/search".toHttpUrl().newBuilder().apply {
             if (cfg.whQuery.isNotBlank()) addQueryParameter("q", cfg.whQuery.trim())
             addQueryParameter("categories", bits(cfg.whCategories, "100"))
             addQueryParameter("purity", bits(cfg.whPurity, "100"))
             if (cfg.whRatios.isNotBlank()) addQueryParameter("ratios", cfg.whRatios.trim())
-            val sorting = cfg.whSorting.ifBlank { "random" }.trim()
             addQueryParameter("sorting", sorting)
-            // Non-random sorts return the same page every time; walk forward through pages.
-            if (sorting != "random") addQueryParameter("page", (env.dao.totalCount(cfg.id) / PAGE_SIZE + 1).toString())
+            if (page > 1) addQueryParameter("page", page.toString())
             if (cfg.whApiKey.isNotBlank()) addQueryParameter("apikey", cfg.whApiKey.trim())
         }.build()
 
@@ -81,35 +115,28 @@ class WallhavenProvider(
                     }
                     val snippet = resp.body?.string()?.take(160).orEmpty()
                     Logger.e(env.context, "Wallhaven", "search HTTP ${resp.code}$hint $snippet")
-                    return
+                    return null
                 }
                 resp.body?.string() ?: run {
                     Logger.e(env.context, "Wallhaven", "search: empty body")
-                    return
+                    return null
                 }
             }
         } catch (t: Throwable) {
             Logger.e(env.context, "Wallhaven", "search request failed", t)
-            return
+            return null
         }
 
         val items = try {
             json.decodeFromString<WallhavenSearch>(body).data
         } catch (t: Throwable) {
             Logger.e(env.context, "Wallhaven", "could not parse search response", t)
-            return
+            return null
         }
 
-        if (items.isEmpty()) {
-            Logger.w(env.context, "Wallhaven", "search returned 0 results for this query/filter")
-            return
-        }
-
-        val rows = items.filter { it.path.isNotBlank() }.map { item ->
+        return items.filter { it.path.isNotBlank() }.map { item ->
             UsedImage(key = "${cfg.id}:${item.id}", sourceId = cfg.id, filePath = "", url = item.path)
         }
-        Logger.i(env.context, "Wallhaven", "queued ${rows.size} images (downloaded one per change)")
-        env.dao.insertAll(rows)
     }
 
     /** Wallhaven wants exactly three 0/1 digits; anything else silently returns nothing. */
@@ -121,5 +148,5 @@ class WallhavenProvider(
         }
     }
 
-    private companion object { const val MAX_TRIES = 3; const val PAGE_SIZE = 24 }
+    private companion object { const val MAX_TRIES = 3; const val PAGE_SIZE = 24; const val EXTRA_PAGES = 2 }
 }

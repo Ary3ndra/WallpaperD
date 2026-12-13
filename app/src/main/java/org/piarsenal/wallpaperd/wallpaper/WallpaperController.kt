@@ -43,6 +43,12 @@ object WallpaperController {
         }
     }
 
+    /** A source was edited or removed: stop serving images fetched with its old settings. */
+    fun forgetSource(context: Context, sourceId: String) {
+        val app = context.applicationContext
+        scope.launch { Prefetcher.forgetSource(app, sourceId) }
+    }
+
     fun reapply(context: Context, item: AppliedWallpaper) {
         val app = context.applicationContext
         scope.launch {

@@ -7,8 +7,9 @@ import androidx.room.Query
 
 @Dao
 interface UsedImageDao {
+    /** Returns one row id per item; -1 marks an item that was already known and ignored. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertAll(items: List<UsedImage>)
+    suspend fun insertAll(items: List<UsedImage>): List<Long>
 
     @Query("SELECT * FROM used_image WHERE sourceId = :sourceId AND consumed = 0 LIMIT 1")
     suspend fun nextUnconsumed(sourceId: String): UsedImage?
