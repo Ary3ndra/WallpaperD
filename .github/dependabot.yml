@@ -21,6 +21,13 @@ updates:
       # CodeQL can't scan Kotlin 2.5 yet. Remove this once it can.
       - dependency-name: 'org.jetbrains.kotlin.*'
         versions: ['>=2.5']
+      # Major AGP / Gradle / Robolectric upgrades need manual migration (AGP 9 dropped the Kotlin plugin,
+      # Robolectric runtimes are pinned in app/build.gradle.kts). Do those in their own PRs.
+      - dependency-name: 'com.android.application'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'gradle-wrapper'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'org.robolectric:robolectric'
     groups:
       # The Kotlin plugins and KSP only work in matching versions.
       kotlin:

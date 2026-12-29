@@ -3,7 +3,7 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    // AGP 9 compiles Kotlin itself ("built-in Kotlin"); org.jetbrains.kotlin.android must not be applied.
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
@@ -34,7 +34,7 @@ val copyRobolectricRuntime by tasks.registering(Sync::class) {
 
 android {
     namespace = "org.piarsenal.wallpaperd"
-    compileSdk = 35
+    compileSdk = 36   // Compose BOM 2026.x libraries require compiling against API 36; targetSdk stays 35
 
     defaultConfig {
         applicationId = "org.piarsenal.wallpaperd"
@@ -148,7 +148,7 @@ dependencies {
 
     // Unit tests (run on the JVM, no device needed)
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.18.1")   // update robolectricRuntimes with it
+    testImplementation("org.robolectric:robolectric:4.14.1")   // update robolectricRuntimes with it
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("androidx.work:work-testing:2.12.0")
     testImplementation("com.squareup.okhttp3:mockwebserver:5.5.1")
