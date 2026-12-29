@@ -34,7 +34,11 @@ val copyRobolectricRuntime by tasks.registering(Sync::class) {
 
 android {
     namespace = "org.piarsenal.wallpaperd"
-    compileSdk = 36   // Compose BOM 2026.x libraries require compiling against API 36; targetSdk stays 35
+    // Compose 1.13 / core 1.19 / OkHttp 5 AARs require compiling against Android 17 minor release 37.1+.
+    // compileSdk only exposes newer APIs; targetSdk (runtime behaviour) stays 35.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "org.piarsenal.wallpaperd"
